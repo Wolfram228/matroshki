@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра "Матрёшки"</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .matryoshka-container {
+            position: relative;
+            width: 512px;
+            height: 512px;
+            margin: 0 auto 30px;
+        }
+        
+        .matryoshka {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 512px;
+            height: 512px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .matryoshka-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background-size: cover;
+            transition: transform 1s ease;
+            transform-origin: top center;
+            pointer-events: none;
+        }
+        
+        .matryoshka-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background-size: cover;
+            pointer-events: none;
+        }
+        
+        .number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.5s ease 0.5s;
+        }
+        
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .revealed .number {
+            opacity: 1;
+        }
+        
+        .revealed .matryoshka-top {
+            transform: rotateX(90deg);
+            opacity: 0;
+        }
+        
+        .code-inputs {
+            margin: 5px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .arrow-btn {
+            width: 40px;
+            height: 30px;
+            font-size: 20px;
+            background: #f0f0f0;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+        
+        .arrow-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .arrow-btn:active {
+            background: #d0d0d0;
+        }
+        
+        .code-input {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+        
+        .buttons {
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 10px 30px;
+            font-size: 16px;
+            margin: 0 10px;
+            cursor: pointer;
+        }
+        
+        .message {
+            font-size: 24px;
+            font-weight: bold;
+            min-height: 40px;
+            margin: 20px 0;
+        }
+        
+        .color-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .color-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .color-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 600px) {
+            .matryoshka-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .matryoshka {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .number {
+                font-size: 70px;
+            }
+            
+            .code-input {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .arrow-btn {
+                width: 35px;
+                height: 25px;
+                font-size: 16px;
+            }
+            
+            .color-indicators {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Игра "Матрёшки"</h1>
+    
+    <div class="matryoshka-container">
+        <!-- Красная матрёшка (внешняя) -->
+        <div class="matryoshka" id="matryoshka1" data-next="matryoshka2" data-number="3">
+            <div class="matryoshka-top" style="background-image: url('m1.png'); background-position: top;"></div>
+            <div class="matryoshka-bottom" style="background-image: url('m1.png'); background-position: bottom;"></div>
+    
+        </div>
+        
+        <!-- Синяя матрёшка -->
+        <div class="matryoshka hidden" id="matryoshka2" data-next="matryoshka3" data-number="5">
+            <div class="matryoshka-top" style="background-image: url('m2.png'); background-position: top;"></div>
+            <div class="matryoshka-bottom" style="background-image: url('m2.png'); background-position: bottom;"></div>
+
+        </div>
+        
+        <!-- Зелёная матрёшка -->
+        <div class="matryoshka hidden" id="matryoshka3" data-next="matryoshka4" data-number="7">
+            <div class="matryoshka-top" style="background-image: url('m3.png'); background-position: top;"></div>
+            <div class="matryoshka-bottom" style="background-image: url('m3.png'); background-position: bottom;"></div>
+          
+        </div>
+        
+        <!-- Фиолетовая матрёшка (внутренняя) -->
+        <div class="matryoshka hidden" id="matryoshka4" data-number="2">
+            <div class="matryoshka-top" style="background-image: url('m4.png'); background-position: top;"></div>
+            <div class="matryoshka-bottom" style="background-image: url('m4.png'); background-position: bottom;"></div>
+          
+        </div>
+    </div>
+    
+    
+    <div class="color-indicators">
+        <div class="color-indicator">
+            <div class="color-circle" style="background-color: #cc90f1;"></div>
+        </div>
+        <div class="color-indicator">
+            <div class="color-circle" style="background-color: #41ac53;"></div>
+        </div>
+        <div class="color-indicator">
+            <div class="color-circle" style="background-color: #f15e5e;"></div>
+        </div>
+        <div class="color-indicator">
+            <div class="color-circle" style="background-color: #0ddbec;"></div>
+        </div>
+    </div>
+    
+    <div class="code-inputs">
+        <!-- Поле 1: Фиолетовая -->
+        <div class="input-group">
+            <div class="arrow-btn up-btn" data-target="digit1">▲</div>
+            <input type="number" class="code-input" id="digit1" min="0" max="9" value="0" data-color="purple">
+            <div class="arrow-btn down-btn" data-target="digit1">▼</div>
+        </div>
+        
+        <!-- Поле 2: Зелёная -->
+        <div class="input-group">
+            <div class="arrow-btn up-btn" data-target="digit2">▲</div>
+            <input type="number" class="code-input" id="digit2" min="0" max="9" value="0" data-color="green">
+            <div class="arrow-btn down-btn" data-target="digit2">▼</div>
+        </div>
+        
+        <!-- Поле 3: Красная -->
+        <div class="input-group">
+            <div class="arrow-btn up-btn" data-target="digit3">▲</div>
+            <input type="number" class="code-input" id="digit3" min="0" max="9" value="0" data-color="red">
+            <div class="arrow-btn down-btn" data-target="digit3">▼</div>
+        </div>
+        
+        <!-- Поле 4: Синяя -->
+        <div class="input-group">
+            <div class="arrow-btn up-btn" data-target="digit4">▲</div>
+            <input type="number" class="code-input" id="digit4" min="0" max="9" value="0" data-color="blue">
+            <div class="arrow-btn down-btn" data-target="digit4">▼</div>
+        </div>
+    </div>
+    
+    <div class="buttons">
+        <button id="checkBtn">Проверить</button>
+        <button id="resetBtn">Заново</button>
+    </div>
+    
+    <div class="message" id="message"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы матрёшек
+            const matryoshkas = [
+                document.getElementById('matryoshka1'), // красная
+                document.getElementById('matryoshka2'), // синяя
+                document.getElementById('matryoshka3'), // зелёная
+                document.getElementById('matryoshka4')  // фиолетовая
+            ];
+            
+            // Поля для ввода кода
+            const codeInputs = [
+                document.getElementById('digit1'), // фиолетовая
+                document.getElementById('digit2'), // зелёная
+                document.getElementById('digit3'), // красная
+                document.getElementById('digit4')  // синяя
+            ];
+            
+            // Кнопки стрелочек
+            const upButtons = document.querySelectorAll('.up-btn');
+            const downButtons = document.querySelectorAll('.down-btn');
+            
+            // Кнопки
+            const checkBtn = document.getElementById('checkBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const message = document.getElementById('message');
+            
+            // Правильный код (в порядке показа в форме)
+            const correctCode = ['2', '7', '3', '5']; // фиолетовая, зелёная, красная, синяя
+            
+            // Текущий этап раскрытия (0 = красная видна)
+            let currentStage = 0;
+            
+            // Запоминаем цифры в порядке их появления
+            const rememberedNumbers = [];
+            
+            // Инициализация игры
+            function initGame() {
+                // Скрываем все матрёшки кроме первой
+                matryoshkas.forEach((matryoshka, index) => {
+                    matryoshka.classList.remove('revealed');
+                    if (index === 0) {
+                        matryoshka.classList.remove('hidden');
+                    } else {
+                        matryoshka.classList.add('hidden');
+                    }
+                });
+                
+                // Сбрасываем ввод на 0
+                codeInputs.forEach(input => {
+                    input.value = '0';
+                });
+                
+                // Сбрасываем сообщение
+                message.textContent = '';
+                message.style.color = '';
+                
+                // Сбрасываем состояние
+                currentStage = 0;
+                rememberedNumbers.length = 0;
+            }
+            
+            // Обработчик клика по матрёшке
+            function handleMatryoshkaClick(event) {
+                const matryoshka = event.currentTarget;
+                
+                // Если матрёшка уже раскрыта - ничего не делаем
+                if (matryoshka.classList.contains('revealed')) return;
+                
+                // Получаем номер матрёшки
+                const number = matryoshka.dataset.number;
+                
+                // Запоминаем цифру
+                rememberedNumbers.push(number);
+                console.log('Запомнено число:', number, 'Порядок:', rememberedNumbers);
+                
+                // Помечаем как раскрытую
+                matryoshka.classList.add('revealed');
+                
+                // Показываем следующую матрёшку через 1 секунду
+                setTimeout(() => {
+                    const nextId = matryoshka.dataset.next;
+                    if (nextId) {
+                        const nextMatryoshka = document.getElementById(nextId);
+                        nextMatryoshka.classList.remove('hidden');
+                    }
+                    currentStage++;
+                }, 1000);
+            }
+            
+            // Функция изменения значения в поле
+            function changeInputValue(inputId, change) {
+                const input = document.getElementById(inputId);
+                let currentValue = parseInt(input.value) || 0;
+                
+                // Изменяем значение с проверкой границ
+                currentValue += change;
+                
+                // Проверяем границы 0-9
+                if (currentValue < 0) currentValue = 0;
+                if (currentValue > 9) currentValue = 9;
+                
+                // Устанавливаем новое значение
+                input.value = currentValue;
+                
+                // Сбрасываем фокус с кнопки
+                document.activeElement.blur();
+            }
+            
+            // Проверка кода
+            function checkCode() {
+                let userCode = [];
+                
+                // Собираем введённые цифры
+                codeInputs.forEach(input => {
+                    userCode.push(input.value);
+                });
+                
+                // Проверяем код
+                const isCorrect = userCode.every((digit, index) => digit === correctCode[index]);
+                
+                if (isCorrect) {
+                    message.textContent = 'Молодец! Код правильный!';
+                    message.style.color = 'green';
+                } else {
+                    message.textContent = 'Код неправильный. Попробуйте ещё раз!';
+                    message.style.color = 'red';
+                }
+            }
+            
+            // Назначаем обработчики событий на матрёшки
+            matryoshkas.forEach(matryoshka => {
+                matryoshka.addEventListener('click', handleMatryoshkaClick);
+            });
+            
+            // Назначаем обработчики на стрелочки вверх
+            upButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetId = this.dataset.target;
+                    changeInputValue(targetId, 1);
+                });
+            });
+            
+            // Назначаем обработчики на стрелочки вниз
+            downButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetId = this.dataset.target;
+                    changeInputValue(targetId, -1);
+                });
+            });
+            
+            // Обработчик проверки
+            checkBtn.addEventListener('click', checkCode);
+            
+            // Обработчик сброса
+            resetBtn.addEventListener('click', initGame);
+            
+            // Также проверяем код при нажатии Enter в любом поле
+            codeInputs.forEach(input => {
+                input.addEventListener('keyup', function(event) {
+                    if (event.key === 'Enter') {
+                        checkCode();
+                    }
+                });
+                
+                // Запрещаем ввод нецифровых символов
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    let num = parseInt(this.value) || 0;
+                    if (num > 9) num = 9;
+                    if (num < 0) num = 0;
+                    this.value = num;
+                });
+            });
+            
+            // Инициализируем игру при загрузке
+            initGame();
+        });
+    </script>
+</body>
+</html>
